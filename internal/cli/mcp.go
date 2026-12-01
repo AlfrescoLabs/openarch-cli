@@ -18,6 +18,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/AlfrescoLabs/openarch-cli/guides"
+	"github.com/AlfrescoLabs/openarch-cli/internal/auth"
 	"github.com/AlfrescoLabs/openarch-cli/internal/certs"
 	"github.com/AlfrescoLabs/openarch-cli/internal/credstore"
 	"github.com/AlfrescoLabs/openarch-cli/internal/localenv"
@@ -41,6 +42,14 @@ type mcpTool struct {
 	// insecure are the flags that turn a security default off. The tool
 	// accepts them only when the server runs with --allow-insecure.
 	insecure []string
+	// asUser marks the tools that only read through the OpenArch API, as the
+	// user of the connection. A context with its own user gets only these.
+	// The other tools read the workspace or the machine, where the engine does
+	// not check what that user may see. The write tools are left out too:
+	// documents_upload and the --file option of documents_create and
+	// documents_update read local files, such as .env.local with the admin
+	// password, and could store them where the user can read them.
+	asUser bool
 }
 
 // mcpTools is the list of tools. Commands that need a password as input
@@ -53,17 +62,17 @@ var mcpTools = []mcpTool{
 	{name: "logs", title: "Show service logs", command: []string{"logs"}, kind: mcpserver.ReadOnly,
 		args:     []mcpserver.Arg{{Name: "services", Description: "service names (default: all services)", Variadic: true}},
 		defaults: map[string]string{"tail": "200"}},
-	{name: "api_ping", title: "Check the OpenArch API", command: []string{"api", "ping"}, kind: mcpserver.ReadOnly},
-	{name: "query", title: "Run a query", command: []string{"query"}, kind: mcpserver.ReadOnly, note: mcpQueryNote,
+	{name: "api_ping", title: "Check the OpenArch API", command: []string{"api", "ping"}, kind: mcpserver.ReadOnly, asUser: true},
+	{name: "query", title: "Run a query", command: []string{"query"}, kind: mcpserver.ReadOnly, asUser: true, note: mcpQueryNote,
 		args: []mcpserver.Arg{{Name: "query", Description: "the query, for example SELECT * FROM SysFolder. Only SELECT * returns documents", Required: true}}},
-	{name: "documents_get", title: "Get a document", command: []string{"documents", "get"}, kind: mcpserver.ReadOnly,
+	{name: "documents_get", title: "Get a document", command: []string{"documents", "get"}, kind: mcpserver.ReadOnly, asUser: true,
 		args: []mcpserver.Arg{{Name: "id_or_path", Description: `document id, or path when it starts with "/" (the root is "/")`, Required: true}}},
-	{name: "documents_list", title: "List the documents in a folder", command: []string{"documents", "list"}, kind: mcpserver.ReadOnly,
+	{name: "documents_list", title: "List the documents in a folder", command: []string{"documents", "list"}, kind: mcpserver.ReadOnly, asUser: true,
 		args: []mcpserver.Arg{{Name: "folder", Description: `folder id, or path starting with "/" (default: the root "/")`}}},
 	{name: "users_list", title: "List the users", command: []string{"users", "list"}, kind: mcpserver.ReadOnly},
 	{name: "config_list", title: "List the saved contexts", command: []string{"config", "list"}, kind: mcpserver.ReadOnly},
-	{name: "config_whoami", title: "Show the connection in use", command: []string{"config", "whoami"}, kind: mcpserver.ReadOnly},
-	{name: "version", title: "Show the CLI version", command: []string{"version"}, kind: mcpserver.ReadOnly},
+	{name: "config_whoami", title: "Show the connection in use", command: []string{"config", "whoami"}, kind: mcpserver.ReadOnly, asUser: true},
+	{name: "version", title: "Show the CLI version", command: []string{"version"}, kind: mcpserver.ReadOnly, asUser: true},
 
 	{name: "init", title: "Create a workspace", command: []string{"init"}, kind: mcpserver.Write, note: mcpSecureDefaults,
 		insecure: []string{"default-users", "insecure-backends", "bind-ip", "expose", "tls", "cert", "key", "from"}},
@@ -165,6 +174,15 @@ rotate, users delete, config delete) exist only with --allow-destructive.
 query, documents_get, documents_list, users_list, config_list,
 config_whoami, version), for agents that only search or check.
 
+A context with its own user, such as the demo contexts, gets only the tools
+that read through the OpenArch API as that user, with or without
+--read-only: api_ping, query, documents_get, documents_list, config_whoami
+and version. OpenArch checks what that user may read. The tools that read
+the workspace or the machine (doctor, status, logs, users_list,
+config_list), the tools that read local files (documents_create,
+documents_update, documents_upload) and the tools that install or operate
+the stack are not offered.
+
 The init tool always keeps the secure defaults. Its options that can turn
 security off (default-users, insecure-backends, bind-ip, expose, tls, cert,
 key, from) exist only with --allow-insecure.
@@ -187,10 +205,9 @@ the parameters for a smaller result (tail, limit, offset).`,
 					}
 				}
 			}
-			opts := app.mcpOptions(cmd.Root(), allowDestructive, allowInsecure, maxResult)
-			if readOnly {
-				opts.ReadOnly = true
-				opts.Instructions = mcpReadOnlyInstructions
+			opts, err := app.mcpServerOptions(cmd.Root(), readOnly, allowDestructive, allowInsecure, maxResult)
+			if err != nil {
+				return err
 			}
 			if h.listen == "" {
 				for _, name := range mcpHTTPFlags {
@@ -437,6 +454,53 @@ func (a *App) mcpOptions(root *cobra.Command, allowDestructive, allowInsecure bo
 	}
 }
 
+// mcpServerOptions are the options of the server that 'openarch mcp' starts,
+// on stdio and over HTTP alike.
+func (a *App) mcpServerOptions(root *cobra.Command, readOnly, allowDestructive, allowInsecure bool, maxResult int) (mcpserver.Options, error) {
+	opts := a.mcpOptions(root, allowDestructive, allowInsecure, maxResult)
+	if readOnly {
+		opts.ReadOnly = true
+		opts.Instructions = mcpReadOnlyInstructions
+	}
+	user, err := a.mcpContextUser()
+	if err != nil || user == "" {
+		return opts, err
+	}
+	return mcpAsUser(opts, user), nil
+}
+
+// mcpContextUser returns the user of the context that the tools use, or ""
+// when that connection is not a context with its own user.
+func (a *App) mcpContextUser() (string, error) {
+	dir, err := workspace.Find(a.Opts.Dir)
+	if err != nil {
+		return "", err
+	}
+	cfg, err := a.contexts()
+	if err != nil {
+		return "", err
+	}
+	return auth.ContextUser(auth.Input{WorkspaceDir: dir, Context: a.Opts.Context, Contexts: &cfg})
+}
+
+// mcpAsUser keeps only the tools that read as user through the API, and
+// gives the server the instructions for that tool set.
+func mcpAsUser(opts mcpserver.Options, user string) mcpserver.Options {
+	asUser := map[string]bool{}
+	for _, t := range mcpTools {
+		asUser[t.name] = t.asUser
+	}
+	var tools []mcpserver.Tool
+	for _, t := range opts.Tools {
+		if asUser[t.Name] {
+			tools = append(tools, t)
+		}
+	}
+	opts.Tools = tools
+	opts.Instructions = fmt.Sprintf(mcpUserInstructions, user)
+	return opts
+}
+
 // mcpHxQLGuide is the URI of the HxQL guide resource.
 const mcpHxQLGuide = "openarch://guides/hxql"
 
@@ -473,6 +537,16 @@ The admin password is in .env.local in the workspace; no tool returns it.
 // mcpReadOnlyInstructions are the instructions of a server with --read-only.
 const mcpReadOnlyInstructions = `These tools read the documents and the state of one OpenArch workspace or connection.
 They cannot change anything: there are no tools to install, start, stop or write.
+` + mcpToolUse + `
+` + mcpResults + `
+` + mcpGuides + `
+` + mcpHelp
+
+// mcpUserInstructions are the instructions of a server whose context has its
+// own user. The value is the user.
+const mcpUserInstructions = `These tools read OpenArch as the user %s, through the OpenArch API.
+OpenArch returns only the documents that this user may read. The tools cannot change anything.
+There are no tools for the workspace, the logs, the users or the stack.
 ` + mcpToolUse + `
 ` + mcpResults + `
 ` + mcpGuides + `

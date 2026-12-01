@@ -216,6 +216,47 @@ func Resolve(in Input) (Credentials, error) {
 	return c, nil
 }
 
+// ContextUser returns the user of the context that Resolve picks for in, or ""
+// when that connection is not a context with its own user: the workspace
+// admin, a remote context, or no context at all. Such a context is made for
+// one workspace user, such as a demo user, and never gets the admin password.
+// It makes the same choice as findBase, but does not read the workspace, so a
+// workspace that needs 'migrate' does not make it fail.
+func ContextUser(in Input) (string, error) {
+	getenv := in.Getenv
+	if getenv == nil {
+		getenv = os.Getenv
+	}
+	name := in.Context
+	if name == "" {
+		name = getenv(contexts.EnvContext)
+	}
+	if name == "" && in.WorkspaceDir != "" {
+		// A workspace in the folder wins over the current context.
+		if _, err := os.Stat(filepath.Join(in.WorkspaceDir, workspace.ConfigFile)); !errors.Is(err, os.ErrNotExist) {
+			return "", nil
+		}
+	}
+	if name == "" && in.Contexts != nil {
+		name = in.Contexts.CurrentContext
+	}
+	if name == "" {
+		return "", nil
+	}
+	cfg := in.Contexts
+	if cfg == nil {
+		cfg = &contexts.Config{}
+	}
+	ctx, err := cfg.Get(name)
+	if err != nil {
+		return "", err
+	}
+	if ctx.Workspace == "" {
+		return "", nil
+	}
+	return ctx.User, nil
+}
+
 // findBase returns the base connection, or nil when there is none.
 func findBase(in Input, getenv func(string) string) (*base, error) {
 	name, explicit := in.Context, in.Context != ""

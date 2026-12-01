@@ -17,6 +17,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/AlfrescoLabs/openarch-cli/guides"
+	"github.com/AlfrescoLabs/openarch-cli/internal/contexts"
 	"github.com/AlfrescoLabs/openarch-cli/internal/credstore"
 	"github.com/AlfrescoLabs/openarch-cli/internal/mcpserver"
 )
@@ -325,5 +326,138 @@ func TestIsLoopback(t *testing.T) {
 		if got := isLoopback(host); got != want {
 			t.Errorf("isLoopback(%q) = %v", host, got)
 		}
+	}
+}
+
+// mcpUserTools are the tools of a server whose context has its own user.
+var mcpUserTools = []string{"api_ping", "config_whoami", "documents_get", "documents_list", "query", "version"}
+
+// userContextConfig writes a CLI config with the context oa-alice, a demo
+// context of one user, and an admin context.
+func userContextConfig(t *testing.T) {
+	t.Helper()
+	dir := t.TempDir()
+	t.Setenv(contexts.EnvConfigDir, dir)
+	t.Setenv(contexts.EnvContext, "")
+	ws := t.TempDir()
+	cfg := contexts.Config{Contexts: map[string]contexts.Context{
+		"oa-alice": {Workspace: ws, User: "alice"},
+		"local":    {Workspace: ws},
+	}}
+	if err := contexts.Save(dir, cfg); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func toolNames(t *testing.T, cs *mcp.ClientSession) []string {
+	t.Helper()
+	res, err := cs.ListTools(context.Background(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, tool := range res.Tools {
+		names = append(names, tool.Name)
+	}
+	slices.Sort(names)
+	return names
+}
+
+func connect(t *testing.T, opts mcpserver.Options) (*mcp.ClientSession, string) {
+	t.Helper()
+	ctx := context.Background()
+	st, ct := mcp.NewInMemoryTransports()
+	if _, err := mcpserver.New(opts).Connect(ctx, st, nil); err != nil {
+		t.Fatal(err)
+	}
+	cs, err := mcp.NewClient(&mcp.Implementation{Name: "test", Version: "1"}, nil).Connect(ctx, ct, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = cs.Close() })
+	return cs, cs.InitializeResult().Instructions
+}
+
+// A context with its own user gets only the tools that read through the API
+// as that user, with or without --read-only and --allow-destructive. The admin
+// context keeps every tool (AlfrescoLabs/openarch-cli#52).
+func TestMCPUserContext(t *testing.T) {
+	t.Setenv(envOutput, "")
+	userContextConfig(t)
+	for _, c := range []struct {
+		readOnly, destructive bool
+	}{{true, false}, {false, false}, {false, true}} {
+		opts, err := userOptions("oa-alice", c.readOnly, c.destructive)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cs, instructions := connect(t, opts)
+		if got := toolNames(t, cs); !slices.Equal(got, mcpUserTools) {
+			t.Errorf("read-only=%v destructive=%v: tools %v, want %v", c.readOnly, c.destructive, got, mcpUserTools)
+		}
+		if !strings.Contains(instructions, "as the user alice") || strings.Contains(instructions, "To install") {
+			t.Errorf("instructions = %q", instructions)
+		}
+	}
+
+	opts, err := userOptions("local", false, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cs, instructions := connect(t, opts)
+	if got := toolNames(t, cs); len(got) != len(mcpTools) || instructions != mcpInstructions {
+		t.Errorf("admin context: %d tools, want %d; instructions changed: %v", len(got), len(mcpTools), instructions != mcpInstructions)
+	}
+
+	if _, err := userOptions("nope", true, false); err == nil {
+		t.Error("unknown context: no error")
+	}
+}
+
+// userOptions are the server options of 'openarch mcp --context name'. The
+// root command sets the flag values, so the context is set after it.
+func userOptions(name string, readOnly, destructive bool) (mcpserver.Options, error) {
+	app := newApp(Streams{Err: &strings.Builder{}})
+	root := newRootCmd(app)
+	app.Opts.Context = name
+	return app.mcpServerOptions(root, readOnly, destructive, false, defaultMaxResultBytes)
+}
+
+// Over HTTP the user context gets the same tool set.
+func TestMCPUserContextListen(t *testing.T) {
+	t.Setenv(envOutput, "")
+	userContextConfig(t)
+	var out, errw syncBuffer
+	app := newApp(Streams{In: strings.NewReader(""), Out: &out, Err: &errw})
+	app.credStore = &credstore.Memory{}
+	token, err := app.mcpToken(false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan int, 1)
+	go func() {
+		done <- execute(ctx, app, []string{"mcp", "--context", "oa-alice", "--listen", "0", "--output", "json"})
+	}()
+	var started mcpListening
+	deadline := time.Now().Add(5 * time.Second)
+	for json.Unmarshal([]byte(out.String()), &started) != nil && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	if started.URL == "" {
+		t.Fatalf("start result %q, stderr %q", out.String(), errw.String())
+	}
+	cs, err := mcp.NewClient(&mcp.Implementation{Name: "test", Version: "1"}, nil).Connect(context.Background(),
+		&mcp.StreamableClientTransport{Endpoint: started.URL, HTTPClient: &http.Client{Transport: bearer{token, http.DefaultTransport}}, MaxRetries: -1}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := toolNames(t, cs); !slices.Equal(got, mcpUserTools) {
+		t.Errorf("tools over HTTP %v, want %v", got, mcpUserTools)
+	}
+	_ = cs.Close()
+	cancel()
+	if code := <-done; code != 0 {
+		t.Errorf("exit code %d, stderr %q", code, errw.String())
 	}
 }

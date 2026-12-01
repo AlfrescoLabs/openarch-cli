@@ -39,6 +39,15 @@ rotate, users delete, config delete) exist only with --allow-destructive.
 query, documents_get, documents_list, users_list, config_list,
 config_whoami, version), for agents that only search or check.
 
+A context with its own user, such as the demo contexts, gets only the tools
+that read through the OpenArch API as that user, with or without
+--read-only: api_ping, query, documents_get, documents_list, config_whoami
+and version. OpenArch checks what that user may read. The tools that read
+the workspace or the machine (doctor, status, logs, users_list,
+config_list), the tools that read local files (documents_create,
+documents_update, documents_upload) and the tools that install or operate
+the stack are not offered.
+
 The init tool always keeps the secure defaults. Its options that can turn
 security off (default-users, insecure-backends, bind-ip, expose, tls, cert,
 key, from) exist only with --allow-insecure.

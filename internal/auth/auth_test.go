@@ -239,3 +239,47 @@ func TestWorkspaceUserContext(t *testing.T) {
 		t.Errorf("admin through the alice context: %v", err)
 	}
 }
+
+func TestContextUser(t *testing.T) {
+	dir := testWorkspace(t)
+	empty := t.TempDir()
+	ctxs := func(current string) *contexts.Config {
+		return &contexts.Config{CurrentContext: current, Contexts: map[string]contexts.Context{
+			"local":    {Workspace: dir},
+			"oa-alice": {Workspace: dir, User: "alice"},
+			"prod":     {Endpoints: map[string]contexts.Endpoint{contexts.SystemOpenArch: {URL: "https://prod.example.com", Username: "ops"}}},
+		}}
+	}
+	for _, c := range []struct {
+		name string
+		in   Input
+		want string
+	}{
+		{"--context with a user", Input{Context: "oa-alice", WorkspaceDir: dir, Contexts: ctxs("")}, "alice"},
+		{"OPENARCH_CONTEXT with a user", Input{Getenv: env(map[string]string{contexts.EnvContext: "oa-alice"}), WorkspaceDir: dir, Contexts: ctxs("")}, "alice"},
+		{"current context with a user", Input{WorkspaceDir: empty, Contexts: ctxs("oa-alice")}, "alice"},
+		{"workspace in the folder wins over the current context", Input{WorkspaceDir: dir, Contexts: ctxs("oa-alice")}, ""},
+		{"admin context", Input{Context: "local", Contexts: ctxs("")}, ""},
+		{"remote context", Input{Context: "prod", Contexts: ctxs("")}, ""},
+		{"no context", Input{WorkspaceDir: empty, Contexts: ctxs("")}, ""},
+	} {
+		if c.in.Getenv == nil {
+			c.in.Getenv = env(nil)
+		}
+		got, err := ContextUser(c.in)
+		if err != nil || got != c.want {
+			t.Errorf("%s: %q, %v; want %q", c.name, got, err, c.want)
+		}
+	}
+	if _, err := ContextUser(Input{Getenv: env(nil), Context: "nope", Contexts: ctxs("")}); output.CodeOf(err) != output.ExitUsage {
+		t.Errorf("unknown context: %v", err)
+	}
+	// A workspace file that does not load does not matter: its admin wins.
+	broken := t.TempDir()
+	if err := os.WriteFile(filepath.Join(broken, workspace.ConfigFile), []byte("version: 99\n:"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := ContextUser(Input{Getenv: env(nil), WorkspaceDir: broken, Contexts: ctxs("oa-alice")}); err != nil || got != "" {
+		t.Errorf("broken workspace: %q, %v", got, err)
+	}
+}

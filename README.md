@@ -714,6 +714,12 @@ docker run --rm -i -e OPENARCH_URL=http://host.docker.internal:8080 -e OPENARCH_
 - `--read-only` keeps only the tools that read (`doctor`, `status`, `logs`, `api_ping`, `query`,
   `documents_get`, `documents_list`, `users_list`, `config_list`, `config_whoami`, `version`), for agents
   that only search or check.
+- A context with its own user, such as the contexts that `openarch demo` makes, gets only the tools that read
+  through the API as that user: `api_ping`, `query`, `documents_get`, `documents_list`, `config_whoami` and
+  `version`. This holds with or without `--read-only`. Hyland OpenArch checks what that user may read. The
+  tools that read the workspace or the machine (`doctor`, `status`, `logs`, `users_list`, `config_list`),
+  the tools that read local files (`documents_create`, `documents_update`, `documents_upload`) and the tools
+  that operate the stack are not offered, because they would show data that the user cannot see.
 - The `init` tool always keeps the secure defaults. Its options that can turn security off
   (`default-users`, `insecure-backends`, `bind-ip`, `expose`, `tls`, `cert`, `key`, `from`) exist only
   with `--allow-insecure`.
