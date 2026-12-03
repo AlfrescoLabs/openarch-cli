@@ -60,6 +60,16 @@ func goldenCases() map[string]workspace.Config {
 	cases["tls-custom"] = c
 
 	c = base
+	c.TLS = workspace.TLS{Mode: workspace.TLSSelfSigned, KeyExchange: workspace.KeyExchangePQOnly}
+	c.Port = 8443
+	cases["tls-pq-only"] = c
+
+	c = base
+	c.TLS = workspace.TLS{Mode: workspace.TLSSelfSigned, KeyExchange: workspace.KeyExchangeClassical}
+	c.Port = 8443
+	cases["tls-classical"] = c
+
+	c = base
 	c.Security.BackendAuth = false
 	c.Expose = []string{workspace.ExposeMongoDB, workspace.ExposeOpenSearch}
 	c.With = []string{workspace.WithDashboards}

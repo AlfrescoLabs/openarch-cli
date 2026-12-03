@@ -44,6 +44,7 @@ func addCompletion(app *App, root *cobra.Command) {
 	initCmd := mustFind(root, "init")
 	must(flagValues(initCmd, "storage", workspace.StorageModes...))
 	must(flagValues(initCmd, "tls", workspace.TLSModes...))
+	must(flagValues(initCmd, "tls-key-exchange", workspace.KeyExchanges...))
 	must(flagValues(initCmd, "bind-ip", "127.0.0.1", "0.0.0.0"))
 	must(flagValues(initCmd, "expose", workspace.ExposeOptions...))
 	must(flagValues(initCmd, "with", workspace.WithOptions...))

@@ -114,6 +114,7 @@ prompts that work with screen readers.`,
 	fl.StringVar(&f.cfg.TLS.Mode, "tls", def.TLS.Mode, "HTTPS mode: "+strings.Join(workspace.TLSModes, ", "))
 	fl.StringVar(&f.cfg.TLS.Cert, "cert", "", "PEM certificate file for --tls custom")
 	fl.StringVar(&f.cfg.TLS.Key, "key", "", "PEM private key file for --tls custom")
+	fl.StringVar(&f.cfg.TLS.KeyExchange, "tls-key-exchange", "", "TLS key exchange with HTTPS: "+strings.Join(workspace.KeyExchanges, ", ")+" (default hybrid)")
 	fl.StringVar(&f.cfg.ServerName, "server-name", def.ServerName, "host name for URLs and the certificate")
 	fl.IntVar(&f.cfg.Port, "port", 0, "host port (default 8080, or 8443 with TLS)")
 	fl.StringVar(&f.cfg.BindIP, "bind-ip", def.BindIP, "address the ports listen on: 127.0.0.1 (this machine only) or 0.0.0.0 (all interfaces)")

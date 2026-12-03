@@ -125,12 +125,13 @@ type mcpHTTP struct {
 	noAuth            bool
 	allowRemoteNoAuth bool
 	tls               string
+	keyExchange       string
 	cert, key         string
 	serverName        string
 }
 
 // mcpHTTPFlags are the flags that need --listen.
-var mcpHTTPFlags = []string{"no-auth", "allow-remote-no-auth", "tls", "cert", "key", "server-name"}
+var mcpHTTPFlags = []string{"no-auth", "allow-remote-no-auth", "tls", "tls-key-exchange", "cert", "key", "server-name"}
 
 func newMCPCmd(app *App) *cobra.Command {
 	var allowDestructive, allowInsecure, readOnly bool
@@ -228,6 +229,7 @@ the parameters for a smaller result (tail, limit, offset).`,
 	cmd.Flags().BoolVar(&h.noAuth, "no-auth", false, "serve HTTP without the bearer token")
 	cmd.Flags().BoolVar(&h.allowRemoteNoAuth, "allow-remote-no-auth", false, "allow --no-auth on an address that is not loopback")
 	cmd.Flags().StringVar(&h.tls, "tls", workspace.TLSNone, "HTTPS mode: "+strings.Join(workspace.TLSModes, ", "))
+	cmd.Flags().StringVar(&h.keyExchange, "tls-key-exchange", "", "TLS key exchange with HTTPS: "+strings.Join(workspace.KeyExchanges, ", ")+" (default hybrid)")
 	cmd.Flags().StringVar(&h.cert, "cert", "", "PEM certificate file for --tls custom")
 	cmd.Flags().StringVar(&h.key, "key", "", "PEM private key file for --tls custom")
 	cmd.Flags().StringVar(&h.serverName, "server-name", "", "host name of the certificate (default: the --listen host)")
@@ -313,7 +315,13 @@ func (a *App) mcpTLS(h mcpHTTP, host string) (*tls.Config, string, error) {
 	if custom := h.tls == workspace.TLSCustom; custom != (h.cert != "") || custom != (h.key != "") {
 		return nil, "", output.Usage("--cert and --key go with --tls custom, and --tls custom needs both", "")
 	}
+	if h.keyExchange != "" && !slices.Contains(workspace.KeyExchanges, h.keyExchange) {
+		return nil, "", output.Usage(fmt.Sprintf("invalid --tls-key-exchange %q", h.keyExchange), "Use one of: "+strings.Join(workspace.KeyExchanges, ", ")+".")
+	}
 	if h.tls == workspace.TLSNone {
+		if h.keyExchange != "" {
+			return nil, "", output.Usage("--tls-key-exchange needs HTTPS", "Add --tls self-signed or --tls custom.")
+		}
 		return nil, "", nil
 	}
 	name := h.serverName
@@ -357,7 +365,8 @@ func (a *App) mcpTLS(h mcpHTTP, host string) (*tls.Config, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	return &tls.Config{Certificates: []tls.Certificate{pair}, MinVersion: tls.VersionTLS12}, certFile, nil
+	curves, minVersion := certs.KeyExchange(h.keyExchange)
+	return &tls.Config{Certificates: []tls.Certificate{pair}, MinVersion: minVersion, CurvePreferences: curves}, certFile, nil
 }
 
 // isLoopback reports whether host is localhost or a loopback IP address.

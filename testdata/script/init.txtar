@@ -49,12 +49,24 @@ stderr '--from cannot be used with --port'
 stderr 'invalid storage: "disk"'
 ! exec openarch init --dir bad --tls custom
 stderr 'custom needs a certificate and a key'
+! exec openarch init --dir bad --tls self-signed --tls-key-exchange quantum
+stderr 'invalid tls.keyExchange: "quantum"'
+! exec openarch init --dir bad --tls-key-exchange pq-only
+stderr 'only valid with HTTPS'
 ! exec openarch init --dir bad --data-dir ./x
 stderr 'only valid with storage bind'
 stdin password.txt
 ! exec openarch init --dir bad --default-users --admin-password-stdin
 stderr 'cannot be used with --default-users'
 ! exists bad
+
+# The TLS key exchange goes to openarch.yaml and the Caddyfile
+stdin password.txt
+exec openarch init --dir pq --admin-password-stdin --memory 4g --tls self-signed --tls-key-exchange pq-only
+grep 'keyExchange: pq-only' pq/openarch.yaml
+grep 'curves x25519mlkem768' pq/config/Caddyfile
+grep 'protocols tls1.3' pq/config/Caddyfile
+! grep 'keyExchange' ws/openarch.yaml
 
 # Secrets stay out of every file except .env.local
 grep 'MONGODB_ROOT_PASSWORD=' ws/.env.local

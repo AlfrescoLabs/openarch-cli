@@ -239,6 +239,7 @@ missing values.
 | Data folder | `--data-dir` | path, with `--storage bind` | `./data` |
 | HTTPS | `--tls` | `none`, `self-signed` (the CLI creates a certificate), `custom` (your own files) | `none` |
 | Certificate files | `--cert`, `--key` | PEM files, with `--tls custom` | - |
+| TLS key exchange | `--tls-key-exchange` | `hybrid`, `pq-only`, `classical`, with HTTPS (see [Post-quantum key exchange](#post-quantum-key-exchange)) | `hybrid` |
 | Server name | `--server-name` | host name for URLs and the certificate | `localhost` |
 | Port | `--port` | host port | 8080, or 8443 with TLS |
 | Listen address | `--bind-ip` | `127.0.0.1` (this machine only) or `0.0.0.0` (all interfaces) | `127.0.0.1` |
@@ -280,6 +281,42 @@ openarch init --dir my-openarch --insecure-backends --default-users
 ```
 
 Risky choices print a warning on stderr, for example `--bind-ip 0.0.0.0` without TLS.
+
+### Post-quantum key exchange
+
+With HTTPS, the TLS key exchange is hybrid post-quantum by default: the proxy offers
+`X25519MLKEM768` (X25519 plus ML-KEM-768) first. The traffic stays safe while one of the two
+holds. Against a future quantum computer, that is ML-KEM, so traffic recorded today cannot be
+decrypted later. `--tls-key-exchange`
+(`tls.keyExchange` in `openarch.yaml`) changes the groups:
+
+| Value | Groups | Old clients |
+| --- | --- | --- |
+| `hybrid` | `X25519MLKEM768`, then `X25519`, P-256, P-384 | work, without post-quantum protection |
+| `pq-only` | `X25519MLKEM768` only, TLS 1.3 only | fail the handshake |
+| `classical` | `X25519`, P-256, P-384 | work; use it only when a client or middlebox breaks on the larger handshake |
+
+To change it, set `tls.keyExchange`, then run `openarch render` and `openarch up`. `openarch status`
+shows the group that the CLI got, for example `TLS: TLS 1.3, X25519MLKEM768`. To test a client
+without post-quantum support, use OpenSSL 3.5 or later:
+
+```
+openssl s_client -connect localhost:8443 -groups X25519 </dev/null
+```
+
+With `pq-only` this fails with a handshake alert. `openarch mcp --listen --tls ...` takes the same
+`--tls-key-exchange` flag.
+
+What this does not cover:
+
+- Certificates are ECDSA (self-signed) or what you bring (custom). Signatures are not post-quantum.
+- Traffic between the containers (Hyland OpenArch, MongoDB, OpenSearch) stays inside the Docker
+  network and does not use this setting.
+- A hybrid of X25519 and ML-KEM protects against a break of either one. A quantum attack on
+  lattices would break ML-KEM, and a quantum computer breaks X25519, so it does not protect against
+  that. No standard TLS group combines two post-quantum families yet.
+- The proxy (Caddy) does not offer the ML-KEM-1024 hybrid (`SecP384r1MLKEM1024`). The
+  `mcp --listen` server does, with `hybrid` and `pq-only`.
 
 ## Change a workspace
 

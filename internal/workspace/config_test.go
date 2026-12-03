@@ -41,6 +41,8 @@ func TestValidate(t *testing.T) {
 		{"tls", func(c *Config) { c.TLS.Mode = "acme" }, "invalid tls"},
 		{"custom without files", func(c *Config) { c.TLS.Mode = TLSCustom; c.TLS.Cert = "c.pem" }, "needs a certificate and a key"},
 		{"files without custom", func(c *Config) { c.TLS.Cert = "c.pem" }, "only valid with tls custom"},
+		{"key exchange", func(c *Config) { c.TLS.Mode = TLSSelfSigned; c.TLS.KeyExchange = "quantum" }, "invalid tls.keyExchange"},
+		{"key exchange without tls", func(c *Config) { c.TLS.KeyExchange = KeyExchangePQOnly }, "only valid with HTTPS"},
 		{"server name", func(c *Config) { c.ServerName = "bad_name" }, "invalid serverName"},
 		{"port", func(c *Config) { c.Port = 70000 }, "invalid port"},
 		{"bind ip", func(c *Config) { c.BindIP = "localhost" }, "invalid bindIP"},

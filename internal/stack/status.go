@@ -39,6 +39,9 @@ type APICheck struct {
 	OK         bool   `json:"ok"`
 	StatusCode int    `json:"statusCode,omitempty"`
 	Error      string `json:"error,omitempty"`
+	// TLS is the TLS version and key exchange group of the request, such as
+	// "TLS 1.3, X25519MLKEM768". Empty for plain HTTP.
+	TLS string `json:"tls,omitempty"`
 }
 
 // Endpoint is a URL a user can open.
@@ -184,6 +187,9 @@ func (s Status) WriteText(w io.Writer) error {
 	if s.API != nil {
 		if s.API.OK {
 			fmt.Fprintf(&b, "\nAPI health: ok (%s)\n", s.API.URL)
+			if s.API.TLS != "" {
+				fmt.Fprintf(&b, "TLS: %s\n", s.API.TLS)
+			}
 		} else {
 			reason := s.API.Error
 			if reason == "" {

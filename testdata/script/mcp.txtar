@@ -41,6 +41,14 @@ stderr '^Error: --tls needs --listen'
 ! exec openarch mcp --listen 0 --tls bogus
 stderr '^Error: invalid --tls "bogus"'
 
+# --tls-key-exchange needs --listen and HTTPS, and must be a known value
+! exec openarch mcp --tls-key-exchange pq-only
+stderr '^Error: --tls-key-exchange needs --listen'
+! exec openarch mcp --listen 0 --tls-key-exchange pq-only
+stderr '^Error: --tls-key-exchange needs HTTPS'
+! exec openarch mcp --listen 0 --tls self-signed --tls-key-exchange quantum
+stderr '^Error: invalid --tls-key-exchange "quantum"'
+
 # --cert and --key go with --tls custom only, and custom needs both
 ! exec openarch mcp --listen 0 --cert c.pem
 stderr '^Error: --cert and --key go with --tls custom'

@@ -16,6 +16,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
+	"github.com/AlfrescoLabs/openarch-cli/internal/certs"
 	"github.com/AlfrescoLabs/openarch-cli/internal/output"
 )
 
@@ -44,6 +45,17 @@ const (
 	TLSCustom     = "custom"
 )
 
+// TLS key exchange settings. Empty means KeyExchangeHybrid.
+const (
+	// KeyExchangeHybrid offers the hybrid post-quantum group X25519MLKEM768 first,
+	// with classical groups as a fallback for old clients.
+	KeyExchangeHybrid = certs.KeyExchangeHybrid
+	// KeyExchangePQOnly offers only hybrid post-quantum groups, with TLS 1.3 only.
+	KeyExchangePQOnly = certs.KeyExchangePQOnly
+	// KeyExchangeClassical offers no post-quantum group.
+	KeyExchangeClassical = certs.KeyExchangeClassical
+)
+
 // Values for Expose and With.
 const (
 	ExposeMongoDB    = "mongodb"
@@ -55,6 +67,7 @@ const (
 var (
 	StorageModes  = []string{StorageNone, StorageVolume, StorageBind}
 	TLSModes      = []string{TLSNone, TLSSelfSigned, TLSCustom}
+	KeyExchanges  = []string{KeyExchangeHybrid, KeyExchangePQOnly, KeyExchangeClassical}
 	ExposeOptions = []string{ExposeMongoDB, ExposeOpenSearch, ExposeDebug}
 	WithOptions   = []string{WithDashboards}
 )
@@ -102,6 +115,16 @@ type TLS struct {
 	Mode string `yaml:"mode" json:"mode"`
 	Cert string `yaml:"cert,omitempty" json:"cert,omitempty"`
 	Key  string `yaml:"key,omitempty" json:"key,omitempty"`
+	// KeyExchange selects the TLS key exchange groups of the proxy. Empty means hybrid.
+	KeyExchange string `yaml:"keyExchange,omitempty" json:"keyExchange,omitempty"`
+}
+
+// KeyExchangeOrDefault returns the key exchange setting, hybrid when it is not set.
+func (t TLS) KeyExchangeOrDefault() string {
+	if t.KeyExchange == "" {
+		return KeyExchangeHybrid
+	}
+	return t.KeyExchange
 }
 
 // DefaultPort returns the default host port for a TLS mode.
@@ -181,6 +204,12 @@ func (c Config) Validate() error {
 	}
 	if c.TLS.Mode != TLSCustom && (c.TLS.Cert != "" || c.TLS.Key != "") {
 		return bad("tls", "certificate files are only valid with tls custom", "Remove --cert and --key, or use --tls custom.")
+	}
+	if c.TLS.KeyExchange != "" && !slices.Contains(KeyExchanges, c.TLS.KeyExchange) {
+		return bad("tls.keyExchange", strconv.Quote(c.TLS.KeyExchange), "Valid values: "+strings.Join(KeyExchanges, ", ")+".")
+	}
+	if c.TLS.KeyExchange != "" && c.TLS.Mode == TLSNone {
+		return bad("tls.keyExchange", "only valid with HTTPS", "Remove --tls-key-exchange, or use --tls self-signed or --tls custom.")
 	}
 	if len(c.ServerName) > 253 || !hostName.MatchString(c.ServerName) {
 		return bad("serverName", strconv.Quote(c.ServerName), "Use a host name such as localhost or openarch.example.com.")

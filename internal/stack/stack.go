@@ -507,6 +507,9 @@ func checkAPI(ctx context.Context, dir string, cfg workspace.Config) APICheck {
 	}
 	defer func() { _ = resp.Body.Close() }()
 	res.StatusCode = resp.StatusCode
+	if resp.TLS != nil {
+		res.TLS = tls.VersionName(resp.TLS.Version) + ", " + resp.TLS.CurveID.String()
+	}
 	body, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
 	res.OK = resp.StatusCode == http.StatusOK && bytes.Contains(body, []byte(`"UP"`))
 	if !res.OK && res.Error == "" && resp.StatusCode == http.StatusOK {
