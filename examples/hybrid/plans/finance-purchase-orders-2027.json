@@ -1,0 +1,92 @@
+{
+ "documents": [
+  {
+   "path": "/Demo/Finance/purchase-orders-2027",
+   "metadata": {
+    "sys_title": "Purchase orders 2027"
+   },
+   "passages": [
+    {
+     "id": "example-hybrid-finance-po:1:1",
+     "location": {
+      "text": {
+       "page": 1,
+       "paragraph": 1
+      }
+     },
+     "text": "Purchase order PO-48213. Supplier: Nordlicht Computers. Items: 12 laptops, model NL-14 Pro, for the new hires of the sales team. Total: 16,800 EUR. It pays for equipment request REQ-2291. Finance approved it on 14 January 2027."
+    },
+    {
+     "id": "example-hybrid-finance-po:1:2",
+     "location": {
+      "text": {
+       "page": 1,
+       "paragraph": 2
+      }
+     },
+     "text": "Purchase order PO-48219. Supplier: Nordlicht Computers. Items: 8 laptops, model NL-14 Pro, for the support team. Total: 11,200 EUR. It pays for equipment request REQ-2294. Finance approved it on 18 January 2027."
+    },
+    {
+     "id": "example-hybrid-finance-po:1:3",
+     "location": {
+      "text": {
+       "page": 1,
+       "paragraph": 3
+      }
+     },
+     "text": "Purchase order PO-48224. Supplier: Kestrel Office Supply. Items: 20 monitors, model KS-27, for the sales floor. Total: 5,400 EUR. It pays for equipment request REQ-2296. Finance approved it on 21 January 2027."
+    },
+    {
+     "id": "example-hybrid-finance-po:1:4",
+     "location": {
+      "text": {
+       "page": 1,
+       "paragraph": 4
+      }
+     },
+     "text": "Purchase order PO-48231. Supplier: Nordlicht Computers. Items: 6 laptops, model NL-16 Max, for the design team. Total: 10,500 EUR. It pays for equipment request REQ-2301. Finance approved it on 27 January 2027."
+    },
+    {
+     "id": "example-hybrid-finance-po:1:5",
+     "location": {
+      "text": {
+       "page": 1,
+       "paragraph": 5
+      }
+     },
+     "text": "Purchase order PO-48236. Supplier: Kestrel Office Supply. Items: 15 docking stations, model KS-D3, for the new hires. Total: 2,850 EUR. It pays for equipment request REQ-2303. Finance approved it on 2 February 2027."
+    },
+    {
+     "id": "example-hybrid-finance-po:1:6",
+     "location": {
+      "text": {
+       "page": 1,
+       "paragraph": 6
+      }
+     },
+     "text": "Purchase order PO-48240. Supplier: Nordlicht Computers. Items: 4 laptops, model NL-14 Pro, for the finance team. Total: 5,600 EUR. It pays for equipment request REQ-2307. Finance approved it on 9 February 2027."
+    },
+    {
+     "id": "example-hybrid-finance-po:1:7",
+     "location": {
+      "text": {
+       "page": 1,
+       "paragraph": 7
+      }
+     },
+     "text": "Purchase order PO-48247. Supplier: Halvard Networks. Items: 2 Wi-Fi access points, model HN-AX6, for the second floor. Total: 1,980 EUR. It pays for equipment request REQ-2310. Finance approved it on 15 February 2027."
+    },
+    {
+     "id": "example-hybrid-finance-po:1:8",
+     "location": {
+      "text": {
+       "page": 1,
+       "paragraph": 8
+      }
+     },
+     "text": "Purchase order PO-48252. Supplier: Nordlicht Computers. Items: 10 laptops, model NL-14 Pro, for the new hires of the marketing team. Total: 14,000 EUR. It pays for equipment request REQ-2315. Finance approved it on 22 February 2027."
+    }
+   ]
+  }
+ ]
+}

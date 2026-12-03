@@ -1,0 +1,92 @@
+{
+ "documents": [
+  {
+   "path": "/Demo/HR/equipment-requests-2027",
+   "metadata": {
+    "sys_title": "Equipment requests 2027"
+   },
+   "passages": [
+    {
+     "id": "example-hybrid-hr-req:1:1",
+     "location": {
+      "text": {
+       "page": 1,
+       "paragraph": 1
+      }
+     },
+     "text": "Equipment request REQ-2291. Request for 12 laptops for the new hires of the sales team who start in February 2027. Requested by the sales team lead. HR checked the start dates and the cost center. Status: approved and sent to Finance for the purchase order."
+    },
+    {
+     "id": "example-hybrid-hr-req:1:2",
+     "location": {
+      "text": {
+       "page": 1,
+       "paragraph": 2
+      }
+     },
+     "text": "Equipment request REQ-2294. Request for 8 laptops for the support team, to replace laptops older than five years. Requested by the support manager. HR checked the start dates and the cost center. Status: approved and sent to Finance for the purchase order."
+    },
+    {
+     "id": "example-hybrid-hr-req:1:3",
+     "location": {
+      "text": {
+       "page": 1,
+       "paragraph": 3
+      }
+     },
+     "text": "Equipment request REQ-2296. Request for 20 monitors for the sales floor after the office move. Requested by the sales team lead. HR checked the start dates and the cost center. Status: approved and sent to Finance for the purchase order."
+    },
+    {
+     "id": "example-hybrid-hr-req:1:4",
+     "location": {
+      "text": {
+       "page": 1,
+       "paragraph": 4
+      }
+     },
+     "text": "Equipment request REQ-2301. Request for 6 large laptops for the design team, for video and 3D work. Requested by the design lead. HR checked the start dates and the cost center. Status: approved and sent to Finance for the purchase order."
+    },
+    {
+     "id": "example-hybrid-hr-req:1:5",
+     "location": {
+      "text": {
+       "page": 1,
+       "paragraph": 5
+      }
+     },
+     "text": "Equipment request REQ-2303. Request for 15 docking stations for the new hires of the first quarter. Requested by the HR onboarding team. HR checked the start dates and the cost center. Status: approved and sent to Finance for the purchase order."
+    },
+    {
+     "id": "example-hybrid-hr-req:1:6",
+     "location": {
+      "text": {
+       "page": 1,
+       "paragraph": 6
+      }
+     },
+     "text": "Equipment request REQ-2307. Request for 4 laptops for the finance team, for the new reporting tool. Requested by the finance manager. HR checked the start dates and the cost center. Status: approved and sent to Finance for the purchase order."
+    },
+    {
+     "id": "example-hybrid-hr-req:1:7",
+     "location": {
+      "text": {
+       "page": 1,
+       "paragraph": 7
+      }
+     },
+     "text": "Equipment request REQ-2310. Request for 2 Wi-Fi access points for the second floor meeting rooms. Requested by the office manager. HR checked the start dates and the cost center. Status: approved and sent to Finance for the purchase order."
+    },
+    {
+     "id": "example-hybrid-hr-req:1:8",
+     "location": {
+      "text": {
+       "page": 1,
+       "paragraph": 8
+      }
+     },
+     "text": "Equipment request REQ-2315. Request for 10 laptops for the new hires of the marketing team who start in March 2027. Requested by the marketing lead. HR checked the start dates and the cost center. Status: approved and sent to Finance for the purchase order."
+    }
+   ]
+  }
+ ]
+}

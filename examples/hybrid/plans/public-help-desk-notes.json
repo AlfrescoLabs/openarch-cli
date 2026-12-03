@@ -1,0 +1,72 @@
+{
+ "documents": [
+  {
+   "path": "/Demo/Public/help-desk-notes",
+   "metadata": {
+    "sys_title": "Help desk notes"
+   },
+   "passages": [
+    {
+     "id": "example-hybrid-public-inc:1:1",
+     "location": {
+      "text": {
+       "page": 1,
+       "paragraph": 1
+      }
+     },
+     "text": "Help desk note INC-7340. A laptop of the sales team does not connect to the office Wi-Fi after the update. Fix: forget the network, then connect again with your company account."
+    },
+    {
+     "id": "example-hybrid-public-inc:1:2",
+     "location": {
+      "text": {
+       "page": 1,
+       "paragraph": 2
+      }
+     },
+     "text": "Help desk note INC-7344. A new laptop shows no picture on the KS-27 monitor. Fix: use the USB-C port on the left side of the docking station."
+    },
+    {
+     "id": "example-hybrid-public-inc:1:3",
+     "location": {
+      "text": {
+       "page": 1,
+       "paragraph": 3
+      }
+     },
+     "text": "Help desk note INC-7351. The NL-14 Pro laptop battery drains fast. Fix: install the January firmware update from the company portal."
+    },
+    {
+     "id": "example-hybrid-public-inc:1:4",
+     "location": {
+      "text": {
+       "page": 1,
+       "paragraph": 4
+      }
+     },
+     "text": "Help desk note INC-7356. The meeting room screen on the second floor does not find any laptop. Fix: the screen and the laptop must be on the same Wi-Fi network."
+    },
+    {
+     "id": "example-hybrid-public-inc:1:5",
+     "location": {
+      "text": {
+       "page": 1,
+       "paragraph": 5
+      }
+     },
+     "text": "Help desk note INC-7362. A docking station does not charge the laptop. Fix: use the 90 W power supply that comes with the KS-D3 dock."
+    },
+    {
+     "id": "example-hybrid-public-inc:1:6",
+     "location": {
+      "text": {
+       "page": 1,
+       "paragraph": 6
+      }
+     },
+     "text": "Help desk note INC-7368. New hires cannot log in on the first day. Fix: the account starts working at 8:00 on the start date. Ask the help desk for a temporary password."
+    }
+   ]
+  }
+ ]
+}
