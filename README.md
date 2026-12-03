@@ -384,7 +384,7 @@ openarch documents content /projects/report.pdf --out report.pdf
   with them. They find words in the name, title and description, not inside uploaded files: OpenArch
   stores files but does not extract their text.
 - `query --semantic "<text>"` finds documents by meaning, with vectors made by a local model. See
-  "Semantic search" under "Demo".
+  "Semantic search" under "Demo". `--keywords` adds a word search: see "Hybrid search".
 - `documents content` checks the SHA-256 of the download against the digest that OpenArch stored.
 - With `--output json`, documents and query results are the server responses as they are.
 
@@ -537,6 +537,26 @@ leaves them out of his results. The same holds for the counts.
   model API answers.
 - The query argument of `query --semantic`, when given, selects the documents to search, for example
   `"SELECT * FROM SysFile WHERE sys_path STARTSWITH '/Demo/HR/'"`.
+
+### Hybrid search
+
+`--keywords` adds a word search to `query --semantic`. OpenArch sends one OpenSearch `hybrid` query with
+two parts: the vector search, and a full-text match of the words in the passage text. A search pipeline
+merges the two rankings with reciprocal rank fusion (RRF). The permission filter of the caller is in both
+parts.
+
+```
+openarch query --semantic "What does a contractor cost a day?" --keywords "contractor" --context local-bob
+```
+
+bob gets "Contractor rates 2027" first. alice may not read it, and it is not in her results.
+
+- Use it for words that a vector search misses: codes, ids, part numbers, names.
+- `--keywords` is a space-separated list of words, and a passage matches with any of them. A word that is
+  in every passage helps no passage. `REQ-2307` becomes the words `req` and `2307`, so send `2307`.
+- Scores are RRF values, about 0.033 at most, not similarities.
+- [examples/hybrid](examples/hybrid/) loads passages with codes, compares vector and hybrid search for three
+  users, and shows the request bodies that OpenSearch receives.
 
 ## Saved connections
 
