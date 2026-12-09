@@ -26,14 +26,29 @@ func handshake(t *testing.T, setting string, clientCurves []tls.CurveID) (tls.Co
 	pool.AppendCertsFromPEM(certPEM)
 	cli := &tls.Config{RootCAs: pool, ServerName: "localhost", CurvePreferences: clientCurves, MinVersion: tls.VersionTLS12}
 
-	a, b := net.Pipe()
-	defer func() { _ = a.Close(); _ = b.Close() }()
+	// A loopback TCP connection, not net.Pipe: with a HelloRetryRequest both sides write at
+	// the same time, and net.Pipe has no buffer, so the handshake would block.
+	ln, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = ln.Close() }()
 	done := make(chan error, 1)
 	go func() {
+		a, err := ln.Accept()
+		if err != nil {
+			done <- err
+			return
+		}
 		s := tls.Server(a, srv)
 		done <- s.HandshakeContext(t.Context())
 		_ = s.Close()
 	}()
+	b, err := (&net.Dialer{}).DialContext(t.Context(), "tcp", ln.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = b.Close() }()
 	c := tls.Client(b, cli)
 	err = c.HandshakeContext(t.Context())
 	if err != nil {
@@ -59,7 +74,9 @@ func TestKeyExchange(t *testing.T) {
 		{KeyExchangePQOnly, nil, tls.X25519MLKEM768},
 		{KeyExchangePQOnly, []tls.CurveID{tls.SecP384r1MLKEM1024}, tls.SecP384r1MLKEM1024},
 		{KeyExchangePQOnly, []tls.CurveID{tls.X25519, tls.CurveP256}, 0},
-		{KeyExchangeClassical, nil, tls.X25519},
+		{KeyExchangeClassical, nil, tls.CurveP384},
+		{KeyExchangeClassical, []tls.CurveID{tls.CurveP521}, tls.CurveP521},
+		{KeyExchangeClassical, []tls.CurveID{tls.X25519, tls.CurveP256}, 0},
 		{KeyExchangeClassical, []tls.CurveID{tls.X25519MLKEM768}, 0},
 	}
 	for _, tt := range tests {

@@ -24,7 +24,7 @@ func TestCheckAPIReportsKeyExchange(t *testing.T) {
 	for _, tt := range []struct{ setting, want string }{
 		{certs.KeyExchangeHybrid, "TLS 1.3, X25519MLKEM768"},
 		{certs.KeyExchangePQOnly, "TLS 1.3, X25519MLKEM768"},
-		{certs.KeyExchangeClassical, "TLS 1.3, X25519"},
+		{certs.KeyExchangeClassical, "TLS 1.3, CurveP384"},
 	} {
 		t.Run(tt.setting, func(t *testing.T) {
 			dir := t.TempDir()

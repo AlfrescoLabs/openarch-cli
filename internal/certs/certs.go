@@ -41,8 +41,9 @@ func Names(serverName string) (dns []string, ips []net.IP) {
 }
 
 // SelfSigned returns a new self-signed certificate and its private key, both PEM encoded.
+// The key is ECDSA P-384, and the certificate is signed with SHA-384.
 func SelfSigned(serverName string, now time.Time) (certPEM, keyPEM []byte, err error) {
-	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	key, err := ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -77,10 +78,15 @@ func SelfSigned(serverName string, now time.Time) (certPEM, keyPEM []byte, err e
 }
 
 // Reusable reports whether an existing self-signed certificate can be kept:
-// the pair is valid, it covers serverName and it does not expire within 30 days.
+// the pair is valid, its ECDSA key is not smaller than P-384, it covers
+// serverName and it does not expire within 30 days. An older P-256
+// certificate is not reusable, so it is replaced by a new P-384 one.
 func Reusable(certPEM, keyPEM []byte, serverName string, now time.Time) bool {
 	cert, err := CheckPair(certPEM, keyPEM)
 	if err != nil {
+		return false
+	}
+	if key, ok := cert.PublicKey.(*ecdsa.PublicKey); ok && key.Curve.Params().BitSize < 384 {
 		return false
 	}
 	if now.Add(30*24*time.Hour).After(cert.NotAfter) || now.Before(cert.NotBefore) {

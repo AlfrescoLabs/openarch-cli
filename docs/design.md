@@ -116,7 +116,7 @@ prints the equivalent non-interactive command at the end.
 | Data folder | `--data-dir` | `storage.dataDir` | path, used with `--storage bind` | `./data` |
 | TLS | `--tls` | `tls.mode` | `none`, `self-signed` (certificate made by the CLI), `custom` (your own files) | `none` |
 | Certificate files | `--cert`, `--key` | `tls.cert`, `tls.key` | paths, used with `--tls custom` | - |
-| TLS key exchange | `--tls-key-exchange` | `tls.keyExchange` | `hybrid` (Caddy default: `X25519MLKEM768` first, classical fallback), `pq-only` (`curves x25519mlkem768`, TLS 1.3 only), `classical` (`curves x25519 secp256r1 secp384r1`); with HTTPS only, left out of the file when not set | `hybrid` |
+| TLS key exchange | `--tls-key-exchange` | `tls.keyExchange` | `hybrid` (Caddy default: `X25519MLKEM768` first, classical fallback), `pq-only` (`curves x25519mlkem768`, TLS 1.3 only), `classical` (`curves secp384r1 secp521r1`: no 256-bit curve); with HTTPS only, left out of the file when not set | `hybrid` |
 | Server name | `--server-name` | `serverName` | host name for URLs and the certificate | `localhost` |
 | Port | `--port` | `port` | host port | 8080, or 8443 with TLS |
 | Bind address | `--bind-ip` | `bindIP` | `127.0.0.1` (this machine only) or `0.0.0.0` (all interfaces) | `127.0.0.1` |
@@ -144,7 +144,7 @@ Design notes:
 - OpenSearch: the security plugin is on, with TLS between nodes from a certificate created inside the container at each start. HTTP on port 9200 is plain, and users are required. The users are `admin`, `openarch` and `kibanaserver`.
 - TLS uses a Caddy reverse proxy in front of `openarch-app`. With TLS, `openarch-app` is internal and only the proxy port is published.
 - Key exchange: the setting maps to the Caddyfile `curves` and `protocols` options, and for `mcp --listen` to Go `CurvePreferences` and `MinVersion` (`internal/certs/keyexchange.go`; Go's own defaults for `hybrid`, so the Go server also offers the ML-KEM-1024 hybrid). Caddy names only `x25519mlkem768` among the hybrids, so the proxy cannot offer ML-KEM-1024. `openarch status` reports the TLS version and group of its health request (`api.tls`).
-- The self-signed certificate is made per workspace with Go `crypto/x509` (SANs: the server name, `localhost`, `127.0.0.1`). No private key ships inside the binary. The CLI trusts the workspace certificate file itself, for both `self-signed` and `custom`, and connects to the published port on this machine.
+- The self-signed certificate is made per workspace with Go `crypto/x509`: ECDSA P-384, signed with SHA-384 (SANs: the server name, `localhost`, `127.0.0.1`). `certs.Reusable` refuses an ECDSA key smaller than P-384, so `render` (and `mcp --listen`) replaces an older P-256 pair. No private key ships inside the binary. The CLI trusts the workspace certificate file itself, for both `self-signed` and `custom`, and connects to the published port on this machine.
 - Differences from the upstream OpenArch compose file: storage is configurable (upstream uses tmpfs for MongoDB), `openarch-app` has a healthcheck, and only the main port is published. The MongoDB replica set (`rs0`) and its init job stay, because OpenArch needs them.
 - Warnings on stderr: `--insecure-backends`, `--default-users`, exposed backend ports, and `--bind-ip 0.0.0.0` without TLS.
 - `doctor` inside a workspace checks the ports from `openarch.yaml`, not the defaults.

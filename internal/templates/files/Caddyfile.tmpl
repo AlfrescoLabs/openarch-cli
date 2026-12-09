@@ -15,9 +15,9 @@
 		protocols tls1.3
 	}
 {{- else if eq .Config.TLS.KeyExchangeOrDefault "classical" }}
-	# Key exchange classical: no post-quantum group.
+	# Key exchange classical: no post-quantum group, and no 256-bit curve.
 	tls /certs/cert.pem /certs/key.pem {
-		curves x25519 secp256r1 secp384r1
+		curves secp384r1 secp521r1
 	}
 {{- else }}
 	tls /certs/cert.pem /certs/key.pem

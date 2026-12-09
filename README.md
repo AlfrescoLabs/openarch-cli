@@ -294,7 +294,11 @@ decrypted later. `--tls-key-exchange`
 | --- | --- | --- |
 | `hybrid` | `X25519MLKEM768`, then `X25519`, P-256, P-384 | work, without post-quantum protection |
 | `pq-only` | `X25519MLKEM768` only, TLS 1.3 only | fail the handshake |
-| `classical` | `X25519`, P-256, P-384 | work; use it only when a client or middlebox breaks on the larger handshake |
+| `classical` | P-384, P-521 | work if they support P-384; a last resort, only when a client or middlebox breaks on the larger handshake |
+
+Use `pq-only` where your clients allow it. `hybrid` keeps the 256-bit curves `X25519` and P-256 as a
+fallback for old clients. Recent advice reads the NSA guidance of December 2026 as a sign that these
+curves are weaker than thought, so `classical` offers no 256-bit curve.
 
 To change it, set `tls.keyExchange`, then run `openarch render` and `openarch up`. `openarch status`
 shows the group that the CLI got, for example `TLS: TLS 1.3, X25519MLKEM768`. To test a client
@@ -309,7 +313,9 @@ With `pq-only` this fails with a handshake alert. `openarch mcp --listen --tls .
 
 What this does not cover:
 
-- Certificates are ECDSA (self-signed) or what you bring (custom). Signatures are not post-quantum.
+- Self-signed certificates are ECDSA P-384, signed with SHA-384. `render` replaces an older P-256
+  self-signed certificate with a new P-384 one, so browsers see a new certificate once. With
+  `--tls custom`, the certificate is what you bring. Signatures are not post-quantum.
 - Traffic between the containers (Hyland OpenArch, MongoDB, OpenSearch) stays inside the Docker
   network and does not use this setting.
 - A hybrid of X25519 and ML-KEM protects against a break of either one. A quantum attack on

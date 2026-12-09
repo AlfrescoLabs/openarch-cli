@@ -2,7 +2,14 @@ package generate
 
 import (
 	"context"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/x509"
+	"crypto/x509/pkix"
+	"encoding/pem"
 	"errors"
+	"math/big"
 	"os"
 	"path/filepath"
 	"strings"
@@ -171,6 +178,56 @@ func TestRenderIsStable(t *testing.T) {
 		if f.Action != Unchanged {
 			t.Errorf("%s: action %s, want unchanged", f.Path, f.Action)
 		}
+	}
+}
+
+func TestRenderReplacesP256Certificate(t *testing.T) {
+	cfg := workspace.Default("ws")
+	cfg.TLS.Mode, cfg.Port = workspace.TLSSelfSigned, 8443
+	dir, _ := initWorkspace(t, cfg, "")
+	// Give the workspace a valid P-256 self-signed certificate.
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dns, ips := certs.Names(cfg.ServerName)
+	tmpl := &x509.Certificate{SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: cfg.ServerName},
+		NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(certs.Validity), DNSNames: dns, IPAddresses: ips,
+		KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}}
+	der, err := x509.CreateCertificate(rand.Reader, tmpl, tmpl, &key.PublicKey, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keyDER, err := x509.MarshalPKCS8PrivateKey(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	certPath := filepath.Join(dir, filepath.FromSlash(templates.SelfSignedCert))
+	keyPath := filepath.Join(dir, filepath.FromSlash(templates.SelfSignedKey))
+	if err := os.WriteFile(certPath, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(keyPath, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER}), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	res, err := Render(context.Background(), fakeEnv(8<<30), RenderOptions{Dir: dir})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a := actions(res); a[templates.SelfSignedCert] != Update || a[templates.SelfSignedKey] != Update {
+		t.Errorf("actions = %v, want both certificate files updated", a)
+	}
+	certPEM, err1 := os.ReadFile(certPath)
+	keyPEM, err2 := os.ReadFile(keyPath)
+	if err1 != nil || err2 != nil {
+		t.Fatal(err1, err2)
+	}
+	cert, err := certs.CheckPair(certPEM, keyPEM)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if k, ok := cert.PublicKey.(*ecdsa.PublicKey); !ok || k.Curve != elliptic.P384() {
+		t.Errorf("render kept a %T key, want ECDSA P-384", cert.PublicKey)
 	}
 }
 

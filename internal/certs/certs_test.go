@@ -1,6 +1,13 @@
 package certs
 
 import (
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/x509"
+	"crypto/x509/pkix"
+	"encoding/pem"
+	"math/big"
 	"net"
 	"os"
 	"path/filepath"
@@ -35,6 +42,76 @@ func TestSelfSignedNames(t *testing.T) {
 	}
 	if !strings.Contains(string(keyPEM), "PRIVATE KEY") {
 		t.Error("key is not PEM")
+	}
+}
+
+func TestSelfSignedP384(t *testing.T) {
+	certPEM, keyPEM, err := SelfSigned("localhost", now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cert, err := CheckPair(certPEM, keyPEM)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key, ok := cert.PublicKey.(*ecdsa.PublicKey)
+	if !ok || key.Curve != elliptic.P384() {
+		t.Errorf("public key = %T %v, want ECDSA P-384", cert.PublicKey, cert.PublicKey)
+	}
+	if cert.SignatureAlgorithm != x509.ECDSAWithSHA384 {
+		t.Errorf("signature = %v, want ECDSA with SHA-384", cert.SignatureAlgorithm)
+	}
+}
+
+// p256Pair returns a valid self-signed P-256 pair, the kind that Reusable must refuse.
+func p256Pair(t *testing.T, serverName string) (certPEM, keyPEM []byte) {
+	t.Helper()
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dns, ips := Names(serverName)
+	tmpl := &x509.Certificate{SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: serverName},
+		NotBefore: now.Add(-time.Hour), NotAfter: now.Add(Validity), DNSNames: dns, IPAddresses: ips,
+		KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}}
+	der, err := x509.CreateCertificate(rand.Reader, tmpl, tmpl, &key.PublicKey, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keyDER, err := x509.MarshalPKCS8PrivateKey(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}),
+		pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER})
+}
+
+func TestReusableRefusesP256(t *testing.T) {
+	certPEM, keyPEM := p256Pair(t, "localhost")
+	if _, err := CheckPair(certPEM, keyPEM); err != nil {
+		t.Fatal(err)
+	}
+	if Reusable(certPEM, keyPEM, "localhost", now) {
+		t.Error("a valid P-256 certificate is reusable, want it replaced")
+	}
+	dir := t.TempDir()
+	certFile, keyFile := filepath.Join(dir, "cert.pem"), filepath.Join(dir, "key.pem")
+	if err := os.WriteFile(certFile, certPEM, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(keyFile, keyPEM, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	newCert, newKey, err := SelfSignedFiles(certFile, keyFile, "localhost", now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cert, err := CheckPair(newCert, newKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if key, ok := cert.PublicKey.(*ecdsa.PublicKey); !ok || key.Curve != elliptic.P384() {
+		t.Errorf("SelfSignedFiles kept the P-256 pair: %T", cert.PublicKey)
 	}
 }
 
