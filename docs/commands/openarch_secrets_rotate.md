@@ -32,21 +32,21 @@ openarch secrets rotate [flags]
 ### Options
 
 ```
-      --dry-run            show what would be rotated, and change nothing
-  -h, --help               help for rotate
-      --only strings       rotate only these: mongodb-root, mongodb-app, opensearch, admin
-      --timeout duration   how long to wait until the stack is healthy (default 10m0s)
+      --dry-run[=true|false]   show what would be rotated, and change nothing
+  -h, --help[=true|false]      help for rotate
+      --only strings           rotate only these: mongodb-root, mongodb-app, opensearch, admin
+      --timeout duration       how long to wait until the stack is healthy (default 10m0s)
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --context string    connection context to use
-      --dir string        workspace directory (default: current directory)
-      --no-color          disable colors (env NO_COLOR)
-      --non-interactive   never prompt; fail when a value is missing
-  -o, --output string     output format: text or json (env OPENARCH_OUTPUT) (default "text")
-  -v, --verbose           print debug logs to stderr
+      --context string                 connection context to use
+      --dir string                     workspace directory (default: current directory)
+      --no-color[=true|false]          disable colors (env NO_COLOR)
+      --non-interactive[=true|false]   never prompt; fail when a value is missing
+  -o, --output string                  output format: text or json (env OPENARCH_OUTPUT) (default "text")
+  -v, --verbose[=true|false]           print debug logs to stderr
 ```
 
 ### SEE ALSO

@@ -40,33 +40,33 @@ openarch query [<query>] [flags]
 ### Options
 
 ```
-  -h, --help               help for query
-      --insecure           do not verify the server certificate (env OPENARCH_INSECURE)
-      --keywords string    with --semantic: also match these words in the passage text (hybrid search)
-      --limit int          maximum number of documents (default 10)
-      --model string       embedding model on Docker Model Runner (1024 dimensions or fewer); default from OPENARCH_EMBED_MODEL when set (default "ai/mxbai-embed-large")
-      --model-url string   OpenAI-compatible API of Docker Model Runner; default from OPENARCH_MODEL_URL when set (default "http://localhost:12434/engines/v1")
-      --offset int         number of documents to skip
-      --password string    password (insecure: it stays in the shell history; prefer --password-stdin or env OPENARCH_PASSWORD)
-      --password-stdin     read the password from stdin
-      --semantic string    find the documents nearest in meaning to this text
-      --sort strings       sort by these fields (repeatable)
-      --sync               wait until the search index has the latest changes
-      --syntax string      query syntax: hxql (default) or expr
-      --total              count every match, not only up to the server limit
-      --url string         OpenArch URL (env OPENARCH_URL; default: the workspace URL)
-      --user string        user name (env OPENARCH_USER; default: the workspace admin)
+  -h, --help[=true|false]             help for query
+      --insecure[=true|false]         do not verify the server certificate (env OPENARCH_INSECURE)
+      --keywords string               with --semantic: also match these words in the passage text (hybrid search)
+      --limit int                     maximum number of documents (default 10)
+      --model string                  embedding model on Docker Model Runner (1024 dimensions or fewer); default from OPENARCH_EMBED_MODEL when set (default "ai/mxbai-embed-large")
+      --model-url string              OpenAI-compatible API of Docker Model Runner; default from OPENARCH_MODEL_URL when set (default "http://localhost:12434/engines/v1")
+      --offset int                    number of documents to skip
+      --password string               password (insecure: it stays in the shell history; prefer --password-stdin or env OPENARCH_PASSWORD)
+      --password-stdin[=true|false]   read the password from stdin
+      --semantic string               find the documents nearest in meaning to this text
+      --sort strings                  sort by these fields (repeatable)
+      --sync[=true|false]             wait until the search index has the latest changes
+      --syntax string                 query syntax: hxql (default) or expr
+      --total[=true|false]            count every match, not only up to the server limit
+      --url string                    OpenArch URL (env OPENARCH_URL; default: the workspace URL)
+      --user string                   user name (env OPENARCH_USER; default: the workspace admin)
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --context string    connection context to use
-      --dir string        workspace directory (default: current directory)
-      --no-color          disable colors (env NO_COLOR)
-      --non-interactive   never prompt; fail when a value is missing
-  -o, --output string     output format: text or json (env OPENARCH_OUTPUT) (default "text")
-  -v, --verbose           print debug logs to stderr
+      --context string                 connection context to use
+      --dir string                     workspace directory (default: current directory)
+      --no-color[=true|false]          disable colors (env NO_COLOR)
+      --non-interactive[=true|false]   never prompt; fail when a value is missing
+  -o, --output string                  output format: text or json (env OPENARCH_OUTPUT) (default "text")
+  -v, --verbose[=true|false]           print debug logs to stderr
 ```
 
 ### SEE ALSO

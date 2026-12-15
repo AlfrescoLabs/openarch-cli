@@ -74,30 +74,30 @@ openarch mcp [flags]
 ### Options
 
 ```
-      --allow-destructive         add the tools that stop services or delete data
-      --allow-insecure            let the init tool take the options that turn security off
-      --allow-remote-no-auth      allow --no-auth on an address that is not loopback
-      --cert string               PEM certificate file for --tls custom
-  -h, --help                      help for mcp
-      --key string                PEM private key file for --tls custom
-      --listen string             serve Streamable HTTP on host:port instead of stdio; a port alone means 127.0.0.1
-      --max-result-bytes int      cut longer tool results, for models with a small context; 0: no limit (default 16384)
-      --no-auth                   serve HTTP without the bearer token
-      --read-only                 keep only the tools that read
-      --server-name string        host name of the certificate (default: the --listen host)
-      --tls string                HTTPS mode: none, self-signed, custom (default "none")
-      --tls-key-exchange string   TLS key exchange with HTTPS: hybrid, pq-only, classical (default hybrid)
+      --allow-destructive[=true|false]      add the tools that stop services or delete data
+      --allow-insecure[=true|false]         let the init tool take the options that turn security off
+      --allow-remote-no-auth[=true|false]   allow --no-auth on an address that is not loopback
+      --cert string                         PEM certificate file for --tls custom
+  -h, --help[=true|false]                   help for mcp
+      --key string                          PEM private key file for --tls custom
+      --listen string                       serve Streamable HTTP on host:port instead of stdio; a port alone means 127.0.0.1
+      --max-result-bytes int                cut longer tool results, for models with a small context; 0: no limit (default 16384)
+      --no-auth[=true|false]                serve HTTP without the bearer token
+      --read-only[=true|false]              keep only the tools that read
+      --server-name string                  host name of the certificate (default: the --listen host)
+      --tls string                          HTTPS mode: none, self-signed, custom (default "none")
+      --tls-key-exchange string             TLS key exchange with HTTPS: hybrid, pq-only, classical (default hybrid)
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --context string    connection context to use
-      --dir string        workspace directory (default: current directory)
-      --no-color          disable colors (env NO_COLOR)
-      --non-interactive   never prompt; fail when a value is missing
-  -o, --output string     output format: text or json (env OPENARCH_OUTPUT) (default "text")
-  -v, --verbose           print debug logs to stderr
+      --context string                 connection context to use
+      --dir string                     workspace directory (default: current directory)
+      --no-color[=true|false]          disable colors (env NO_COLOR)
+      --non-interactive[=true|false]   never prompt; fail when a value is missing
+  -o, --output string                  output format: text or json (env OPENARCH_OUTPUT) (default "text")
+  -v, --verbose[=true|false]           print debug logs to stderr
 ```
 
 ### SEE ALSO

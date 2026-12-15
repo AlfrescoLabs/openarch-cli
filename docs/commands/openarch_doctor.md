@@ -35,22 +35,22 @@ openarch doctor [flags]
 ### Options
 
 ```
-      --check strings      run only this check (repeatable)
-  -h, --help               help for doctor
-      --model string       embedding model on Docker Model Runner (1024 dimensions or fewer); default from OPENARCH_EMBED_MODEL when set (default "ai/mxbai-embed-large")
-      --model-url string   OpenAI-compatible API of Docker Model Runner; default from OPENARCH_MODEL_URL when set (default "http://localhost:12434/engines/v1")
-      --port ints          host port that must be free (repeatable, default: the workspace ports, or 8080)
+      --check strings       run only this check (repeatable)
+  -h, --help[=true|false]   help for doctor
+      --model string        embedding model on Docker Model Runner (1024 dimensions or fewer); default from OPENARCH_EMBED_MODEL when set (default "ai/mxbai-embed-large")
+      --model-url string    OpenAI-compatible API of Docker Model Runner; default from OPENARCH_MODEL_URL when set (default "http://localhost:12434/engines/v1")
+      --port ints           host port that must be free (repeatable, default: the workspace ports, or 8080)
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --context string    connection context to use
-      --dir string        workspace directory (default: current directory)
-      --no-color          disable colors (env NO_COLOR)
-      --non-interactive   never prompt; fail when a value is missing
-  -o, --output string     output format: text or json (env OPENARCH_OUTPUT) (default "text")
-  -v, --verbose           print debug logs to stderr
+      --context string                 connection context to use
+      --dir string                     workspace directory (default: current directory)
+      --no-color[=true|false]          disable colors (env NO_COLOR)
+      --non-interactive[=true|false]   never prompt; fail when a value is missing
+  -o, --output string                  output format: text or json (env OPENARCH_OUTPUT) (default "text")
+  -v, --verbose[=true|false]           print debug logs to stderr
 ```
 
 ### SEE ALSO

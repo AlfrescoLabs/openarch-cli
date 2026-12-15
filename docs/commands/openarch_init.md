@@ -48,38 +48,38 @@ openarch init [flags]
 ### Options
 
 ```
-      --admin-password-stdin      read the admin password from stdin
-      --bind-ip string            address the ports listen on: 127.0.0.1 (this machine only) or 0.0.0.0 (all interfaces) (default "127.0.0.1")
-      --cert string               PEM certificate file for --tls custom
-      --context-name string       name of the context that points to this workspace (default "local")
-      --data-dir string           data folder for --storage bind (default ./data)
-      --default-users             keep the users bundled in the OpenArch image (admin:password and others)
-      --dry-run                   list the files that would be written, and write nothing
-      --expose strings            publish an extra port: mongodb, opensearch, debug (repeatable)
-      --force                     overwrite an existing workspace (keeps the passwords in .env.local unless a new admin password is given)
-      --from string               create the workspace from an existing openarch.yaml
-  -h, --help                      help for init
-      --insecure-backends         run MongoDB and OpenSearch with no authentication
-      --key string                PEM private key file for --tls custom
-      --memory string             memory for the stack: auto (from docker info) or a size such as 4g (default "auto")
-      --port int                  host port (default 8080, or 8443 with TLS)
-      --server-name string        host name for URLs and the certificate (default "localhost")
-      --storage string            where data is kept: none, volume, bind (default "volume")
-      --tls string                HTTPS mode: none, self-signed, custom (default "none")
-      --tls-key-exchange string   TLS key exchange with HTTPS: hybrid, pq-only, classical (default hybrid)
-      --version string            OpenArch image tag (default "1.0.90")
-      --with strings              add a service: dashboards (repeatable)
+      --admin-password-stdin[=true|false]   read the admin password from stdin
+      --bind-ip string                      address the ports listen on: 127.0.0.1 (this machine only) or 0.0.0.0 (all interfaces) (default "127.0.0.1")
+      --cert string                         PEM certificate file for --tls custom
+      --context-name string                 name of the context that points to this workspace (default "local")
+      --data-dir string                     data folder for --storage bind (default ./data)
+      --default-users[=true|false]          keep the users bundled in the OpenArch image (admin:password and others)
+      --dry-run[=true|false]                list the files that would be written, and write nothing
+      --expose strings                      publish an extra port: mongodb, opensearch, debug (repeatable)
+      --force[=true|false]                  overwrite an existing workspace (keeps the passwords in .env.local unless a new admin password is given)
+      --from string                         create the workspace from an existing openarch.yaml
+  -h, --help[=true|false]                   help for init
+      --insecure-backends[=true|false]      run MongoDB and OpenSearch with no authentication
+      --key string                          PEM private key file for --tls custom
+      --memory string                       memory for the stack: auto (from docker info) or a size such as 4g (default "auto")
+      --port int                            host port (default 8080, or 8443 with TLS)
+      --server-name string                  host name for URLs and the certificate (default "localhost")
+      --storage string                      where data is kept: none, volume, bind (default "volume")
+      --tls string                          HTTPS mode: none, self-signed, custom (default "none")
+      --tls-key-exchange string             TLS key exchange with HTTPS: hybrid, pq-only, classical (default hybrid)
+      --version string                      OpenArch image tag (default "1.0.90")
+      --with strings                        add a service: dashboards (repeatable)
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --context string    connection context to use
-      --dir string        workspace directory (default: current directory)
-      --no-color          disable colors (env NO_COLOR)
-      --non-interactive   never prompt; fail when a value is missing
-  -o, --output string     output format: text or json (env OPENARCH_OUTPUT) (default "text")
-  -v, --verbose           print debug logs to stderr
+      --context string                 connection context to use
+      --dir string                     workspace directory (default: current directory)
+      --no-color[=true|false]          disable colors (env NO_COLOR)
+      --non-interactive[=true|false]   never prompt; fail when a value is missing
+  -o, --output string                  output format: text or json (env OPENARCH_OUTPUT) (default "text")
+  -v, --verbose[=true|false]           print debug logs to stderr
 ```
 
 ### SEE ALSO

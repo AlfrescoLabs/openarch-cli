@@ -29,23 +29,23 @@ openarch upgrade [flags]
 ### Options
 
 ```
-      --dry-run            show the plan, and change nothing
-  -h, --help               help for upgrade
-      --skip-doctor        do not run the doctor checks first
-      --skip-smoke-test    do not run the smoke test after the upgrade
-      --timeout duration   how long to wait until the stack is healthy (default 10m0s)
-      --version string     OpenArch image tag to run
+      --dry-run[=true|false]           show the plan, and change nothing
+  -h, --help[=true|false]              help for upgrade
+      --skip-doctor[=true|false]       do not run the doctor checks first
+      --skip-smoke-test[=true|false]   do not run the smoke test after the upgrade
+      --timeout duration               how long to wait until the stack is healthy (default 10m0s)
+      --version string                 OpenArch image tag to run
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --context string    connection context to use
-      --dir string        workspace directory (default: current directory)
-      --no-color          disable colors (env NO_COLOR)
-      --non-interactive   never prompt; fail when a value is missing
-  -o, --output string     output format: text or json (env OPENARCH_OUTPUT) (default "text")
-  -v, --verbose           print debug logs to stderr
+      --context string                 connection context to use
+      --dir string                     workspace directory (default: current directory)
+      --no-color[=true|false]          disable colors (env NO_COLOR)
+      --non-interactive[=true|false]   never prompt; fail when a value is missing
+  -o, --output string                  output format: text or json (env OPENARCH_OUTPUT) (default "text")
+  -v, --verbose[=true|false]           print debug logs to stderr
 ```
 
 ### SEE ALSO
