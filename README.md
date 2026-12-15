@@ -141,7 +141,7 @@ The current release is 0.15.1. The commands:
 | `openarch plugin list` | Lists the plugins (`openarch-<name>` executables) on `PATH`. See [Plugins](#plugins) |
 | `openarch self-update` | Replaces the binary with the latest release, after a signature check |
 | `openarch completion` | Prints the shell completion script for bash, zsh, fish or PowerShell |
-| `openarch version` | Prints the version |
+| `openarch version` | Prints the version, and the OpenArch version tested with this CLI |
 
 ## More install options
 

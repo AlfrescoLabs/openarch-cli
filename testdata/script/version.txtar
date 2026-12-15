@@ -2,6 +2,7 @@
 exec openarch version
 stdout '^openarch '
 stdout 'platform: '
+stdout 'tested OpenArch: [0-9]'
 ! stderr .
 
 # JSON output
@@ -9,6 +10,7 @@ exec openarch version --output json
 stdout '"version": '
 stdout '"commit": '
 stdout '"goVersion": '
+stdout '"openarchVersion": "[0-9]'
 ! stderr .
 
 # JSON from the environment

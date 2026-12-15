@@ -6,6 +6,8 @@ import (
 	"io"
 	"runtime"
 	"runtime/debug"
+
+	"github.com/AlfrescoLabs/openarch-cli/internal/workspace"
 )
 
 var (
@@ -21,6 +23,8 @@ type Info struct {
 	Date      string `json:"date"`
 	GoVersion string `json:"goVersion"`
 	Platform  string `json:"platform"`
+	// OpenArchVersion is the Hyland OpenArch image tag tested with this CLI.
+	OpenArchVersion string `json:"openarchVersion"`
 }
 
 // Get returns the build information. When ldflags are not set (for example with
@@ -32,6 +36,8 @@ func Get() Info {
 		Date:      Date,
 		GoVersion: runtime.Version(),
 		Platform:  runtime.GOOS + "/" + runtime.GOARCH,
+
+		OpenArchVersion: workspace.DefaultVersion,
 	}
 	if Version != "dev" {
 		return info
@@ -56,7 +62,7 @@ func Get() Info {
 
 // WriteText writes the human-readable form.
 func (i Info) WriteText(w io.Writer) error {
-	_, err := fmt.Fprintf(w, "openarch %s\n  commit:   %s\n  built:    %s\n  go:       %s\n  platform: %s\n",
-		i.Version, i.Commit, i.Date, i.GoVersion, i.Platform)
+	_, err := fmt.Fprintf(w, "openarch %s\n  commit:          %s\n  built:           %s\n  go:              %s\n  platform:        %s\n  tested OpenArch: %s\n",
+		i.Version, i.Commit, i.Date, i.GoVersion, i.Platform, i.OpenArchVersion)
 	return err
 }

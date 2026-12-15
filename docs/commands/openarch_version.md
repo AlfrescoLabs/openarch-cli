@@ -2,6 +2,11 @@
 
 Print version information
 
+### Synopsis
+
+Print version information: the CLI build, and the Hyland OpenArch version
+tested with this CLI (the default of init --version).
+
 ```
 openarch version [flags]
 ```
