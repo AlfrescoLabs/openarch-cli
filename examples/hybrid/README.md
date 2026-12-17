@@ -39,6 +39,7 @@ KEEP=1 ./run.sh
 
 `run.sh` makes a new demo workspace in a temp folder, loads the plans, turns on the OpenSearch
 request slow log, and runs three checks. It deletes the stack at the end, unless `KEEP=1`.
+To run the same demo by hand, one step at a time, see [STEPS.md](STEPS.md).
 
 1. The same hybrid query as alice, bob and carol: alice gets the equipment request, bob the
    purchase order that pays for it, carol only the help desk notes.
